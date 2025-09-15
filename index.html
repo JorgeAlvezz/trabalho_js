@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cads</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header"></header>
+
+  <main class="layout">
+
+    <aside class="controls">
+      <h2>Adicionar Cards</h2>
+
+      <label>Título</label>
+      <input id="title" type="text" placeholder="Título do card (máx 200)">
+
+      <label>Texto</label>
+      <textarea id="text" placeholder="Texto do card"></textarea>
+
+      <label>Imagem (opcional)</label>
+      <input id="img" type="file" accept="image/*">
+
+      <label>Alt (descrição da imagem)</label>
+      <input id="alt" type="text" placeholder="Descrição da imagem">
+
+      <label>Fundo do card</label>
+      <input id="bg" type="color" value="#ffffff">
+
+      <label>Cor título</label>
+      <input id="tcolor" type="color" value="#111111">
+
+      <label>Cor texto</label>
+      <input id="txtcolor" type="color" value="#333333">
+
+      <label>Cor borda</label>
+      <input id="bcolor" type="color" value="#e9eef6">
+
+      <div class="buttons">
+        <button id="add">Adicionar</button>
+        <button id="remove" type="button">Remover último</button>
+      </div>
+    </aside>
+
+    <section class="preview" id="preview">
+      <p class="empty">Nenhum card. Use o formulário à esquerda.</p>
+    </section>
+  </main>
+
+
+  <footer class="site-footer"></footer>
+
+<script>
+const form = id => document.getElementById(id);
+const title = form('title');
+const text = form('text');
+const img = form('img');
+const alt = form('alt');
+const bg = form('bg');
+const tcolor = form('tcolor');
+const txtcolor = form('txtcolor');
+const bcolor = form('bcolor');
+
+function readFile(file) {
+  return new Promise((resolve) => {
+    if (!file) return resolve(null);
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+
+function createCard(data) {
+  const card = document.createElement('article');
+  card.className = 'card';
+ 
+  card.style.background = data.style.background;
+  card.style.border = '1px solid ' + data.style.borderColor;
+
+
+  if (data.img) {
+    const i = document.createElement('img');
+    i.src = data.img;
+    i.alt = data.alt || '';
+    card.appendChild(i);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'card-body';
+  const h3 = document.createElement('h3');
+  h3.textContent = data.title;
+  h3.style.color = data.style.titleColor;
+  const p = document.createElement('p');
+  p.textContent = data.text;
+  p.style.color = data.style.textColor;
+
+  body.appendChild(h3);
+  body.appendChild(p);
+  card.appendChild(body);
+
+  return card;
+}
+
+function insertCard(cardData) {
+  const node = createCard(cardData);
+  preview.insertBefore(node, preview.firstChild);
+}
+
+//Botão adicionar
+document.getElementById('add').addEventListener('click', async () => {
+  const t = title.value.trim().slice(0,20) || 'Título sem texto';
+  const txt = text.value.trim() || '';
+  const a = alt.value.trim().slice(0,100) || '';
+  const file = (img.files && img.files[0]) ? img.files[0] : null;
+  const dataUrl = await readFile(file);
+
+  const style = {
+    background: bg.value,
+    titleColor: tcolor.value,
+    textColor: txtcolor.value,
+    borderColor: bcolor.value
+  };
+
+  insertCard({ title: t, text: txt, img: dataUrl, alt: a, style });
+
+  
+  title.value = '';
+  text.value = '';
+  img.value = '';
+  alt.value = '';
+});
+
+// Remove card 
+document.getElementById('remove').addEventListener('click', () => {
+  const first = preview.querySelector('.card');
+  if (first) first.remove();
+  if (!preview.querySelector('.card')) preview.innerHTML = '<p class="empty">Nenhum card. Use o formulário à esquerda.</p>';
+});
+</script>
+</body>
+</html>
